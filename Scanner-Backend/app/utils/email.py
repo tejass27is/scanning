@@ -133,3 +133,36 @@ def send_account_locked_email(to_email: str, locked_until_iso: str, attempts: in
     _smtp_send(msg)
 
     return True
+
+
+def send_marketing_otp_email(to_email: str, code: str, expires_minutes: int = 10):
+    if not SMTP_USER or not SMTP_PASSWORD:
+        raise ValueError("SMTP_USER and SMTP_PASSWORD must be strictly configured in .env to dispatch emails.")
+
+    msg = MIMEMultipart("alternative")
+    msg["Subject"] = "Your login OTP"
+    msg["To"] = to_email
+
+    plain_text = (
+        f"Your one-time login code is: {code}\n\n"
+        f"This code will expire in {expires_minutes} minutes.\n\n"
+        "If you did not request this code, please ignore this email.\n"
+    )
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <body style="font-family: Arial, sans-serif; color:#222;">
+        <h2 style="color:#2c3e50;">Your one-time code</h2>
+        <p style="font-size:18px;">{code}</p>
+        <p style="color:#666;font-size:12px;">This code will expire in {expires_minutes} minutes.</p>
+    </body>
+    </html>
+    """
+
+    msg.attach(MIMEText(plain_text, "plain"))
+    msg.attach(MIMEText(html_content, "html"))
+
+    _smtp_send(msg)
+
+    return True

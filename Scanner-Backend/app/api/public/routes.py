@@ -2,6 +2,8 @@ import json
 import urllib.parse
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+import os
+from app.utils.recaptcha import verify_recaptcha
 from fastapi.responses import Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -278,6 +280,7 @@ def _normalize_findings(payload: dict | None):
 
 class PublicScanRequest(BaseModel):
     domain: str
+    recaptcha_token: str | None = None
 
 
 class PublicReportEmailRequest(BaseModel):
@@ -285,6 +288,7 @@ class PublicReportEmailRequest(BaseModel):
     email: str
     first_name: str
     last_name: str
+    recaptcha_token: str | None = None
 
 
 def ensure_public_org_exists(db: Session) -> None:
@@ -326,6 +330,15 @@ async def public_scan(
     request: PublicScanRequest,
     db: Session = Depends(get_db),
 ):
+    # Optional server-side reCAPTCHA v3 verification
+    try:
+        enabled = os.getenv("RECAPTCHA_ENABLED", "false").lower() == "true"
+    except Exception:
+        enabled = False
+    if enabled:
+        ok, details = verify_recaptcha(request.recaptcha_token, expected_action="public_scan", min_score=0.5)
+        if not ok:
+            raise HTTPException(status_code=400, detail={"error": "recaptcha_failed", "details": details})
     domain = request.domain.strip().lower()
     if not domain:
         raise HTTPException(status_code=400, detail="Domain is required")
@@ -477,6 +490,15 @@ def send_report_email(
     request: PublicReportEmailRequest,
     db: Session = Depends(get_db),
 ):
+    # Optional server-side reCAPTCHA v3 verification
+    try:
+        enabled = os.getenv("RECAPTCHA_ENABLED", "false").lower() == "true"
+    except Exception:
+        enabled = False
+    if enabled:
+        ok, details = verify_recaptcha(request.recaptcha_token, expected_action="send_report", min_score=0.5)
+        if not ok:
+            raise HTTPException(status_code=400, detail={"error": "recaptcha_failed", "details": details})
     domain = request.domain.strip().lower()
     email = request.email.strip().lower()
     first_name = request.first_name.strip()

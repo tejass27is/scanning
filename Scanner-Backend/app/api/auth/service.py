@@ -189,6 +189,15 @@ def login_user(email: str, password: str, db: Session):
     db.commit()
 
     if user.role in ("admin", "marketing") and not ADMIN_TOTP_REQUIRED:
+        # For marketing role, require an emailed OTP as a second step instead
+        # of immediately issuing tokens. Frontend will call the send/verify
+        # endpoints to complete sign-in.
+        if user.role == "marketing":
+            return {
+                "requires_marketing_email_otp": True,
+                "message": "A one-time code will be sent to the configured marketing email.",
+            }
+
         access_token = generate_access_token(user.user_id, org_id=user.org_id, role=user.role)
         refresh_token, refresh_hash, refresh_expires = generate_refresh_token(user.user_id)
         store_refresh_token(refresh_hash, user.user_id, refresh_expires, db)

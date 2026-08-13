@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { login } from '../services/auth';
+import { login, sendMarketingOtp, verifyMarketingOtp } from '../services/auth';
 import './LoginPage.css';
 
 export default function LoginPage() {
@@ -9,6 +9,8 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [step, setStep] = useState('credentials'); // 'credentials' or 'otp'
+  const [otp, setOtp] = useState('');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -16,10 +18,30 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(email, password);
+      const res = await login(email, password);
+      if (res && res.requires_marketing_email_otp) {
+        await sendMarketingOtp(email);
+        setStep('otp');
+        return;
+      }
+
       navigate('/marketing');
     } catch (err) {
       setError(err?.message || 'Login failed.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+    try {
+      await verifyMarketingOtp(email, otp);
+      navigate('/marketing');
+    } catch (err) {
+      setError(err?.message || 'OTP verification failed.');
     } finally {
       setLoading(false);
     }
@@ -29,7 +51,7 @@ export default function LoginPage() {
     <div className="login-page">
       <div className="login-card">
         <h1>Marketing Login</h1>
-        <form onSubmit={handleSubmit} className="login-form">
+        <form onSubmit={step === 'credentials' ? handleSubmit : handleVerifyOtp} className="login-form">
           <label>
             Email
             <input
@@ -39,18 +61,42 @@ export default function LoginPage() {
               required
             />
           </label>
-          <label>
-            Password
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
-          </label>
-          <button type="submit" disabled={loading}>
-            {loading ? 'Signing in…' : 'Sign in'}
-          </button>
+          {step === 'credentials' ? (
+            <>
+              <label>
+                Password
+                <input
+                  type="password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </label>
+              <button type="submit" disabled={loading}>
+                {loading ? 'Signing in…' : 'Sign in'}
+              </button>
+            </>
+          ) : (
+            <>
+              <label>
+                One-time code
+                <input
+                  type="text"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  required
+                />
+              </label>
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button type="submit" disabled={loading}>
+                  {loading ? 'Verifying…' : 'Verify code'}
+                </button>
+                <button type="button" onClick={async () => { setError(''); try { setLoading(true); await sendMarketingOtp(email); } catch (err) { setError(err?.message); } finally { setLoading(false); } }}>
+                  Resend code
+                </button>
+              </div>
+            </>
+          )}
           {error && <p className="login-error">{error}</p>}
         </form>
       </div>

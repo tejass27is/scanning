@@ -40,8 +40,49 @@ export async function login(email, password) {
     throw new Error(message);
   }
 
+  // If server requests totp or other additional verification, surface it
   if (data.requires_totp_setup || data.requires_totp_verify) {
     throw new Error(data.message || 'Additional authentication is required.');
+  }
+
+  // Marketing email OTP flow: server will indicate this and frontend should
+  // call sendMarketingOtp then prompt user for code verification.
+  if (data.requires_marketing_email_otp) {
+    return data;
+  }
+
+  return data;
+}
+
+export async function sendMarketingOtp(email) {
+  const res = await fetch(`${API_BASE}/auth/send-marketing-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email }),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = data?.detail || data?.message || `Failed to send OTP (${res.status})`;
+    throw new Error(message);
+  }
+
+  return data;
+}
+
+export async function verifyMarketingOtp(email, code) {
+  const res = await fetch(`${API_BASE}/auth/verify-marketing-otp`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ email, code }),
+  });
+
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    const message = data?.detail || data?.message || `OTP verification failed (${res.status})`;
+    throw new Error(message);
   }
 
   return data;

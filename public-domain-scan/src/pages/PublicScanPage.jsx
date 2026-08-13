@@ -2,6 +2,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Globe, Shield, Sparkles } from 'lucide-react';
 import { getPublicDomainOverview, getPublicScanStatus, scanPublicDomain, sendPublicScanReport } from '../services/api';
+import { getReCaptchaToken } from '../recaptcha';
 import logo from '../assets/brand-logo.svg';
 import './PublicScanPage.css';
 
@@ -108,7 +109,14 @@ export default function PublicScanPage() {
     setReportMessage('');
 
     try {
-      const result = await sendPublicScanReport(domain, firstName.trim(), lastName.trim(), email.trim());
+      let token = null;
+      const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || import.meta.env.RECAPTCHA_SITE_KEY;
+      const enabled = (import.meta.env.VITE_RECAPTCHA_ENABLED || import.meta.env.RECAPTCHA_ENABLED || 'false').toString().toLowerCase() === 'true';
+      if (enabled && siteKey) {
+        try { token = await getReCaptchaToken(siteKey, 'send_report'); } catch (e) { console.warn('reCAPTCHA token failed', e); }
+      }
+
+      const result = await sendPublicScanReport(domain, firstName.trim(), lastName.trim(), email.trim(), token);
       const msg = result?.message || 'Report sent successfully.';
       setReportMessage(msg);
       setToastMessage(msg);
@@ -218,7 +226,14 @@ export default function PublicScanPage() {
 
     try {
       const normalizedDomain = trimmedDomain.toLowerCase();
-      await scanPublicDomain(normalizedDomain);
+      let token = null;
+      const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || import.meta.env.RECAPTCHA_SITE_KEY;
+      const enabled = (import.meta.env.VITE_RECAPTCHA_ENABLED || import.meta.env.RECAPTCHA_ENABLED || 'false').toString().toLowerCase() === 'true';
+      if (enabled && siteKey) {
+        try { token = await getReCaptchaToken(siteKey, 'public_scan'); } catch (e) { console.warn('reCAPTCHA token failed', e); }
+      }
+
+      await scanPublicDomain(normalizedDomain, token);
       navigate(`/?domain=${encodeURIComponent(normalizedDomain)}`, { replace: true, state: { queued: true } });
     } catch (err) {
       setError(err?.message || 'Unable to start scan. Please try again.');

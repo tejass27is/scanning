@@ -33,13 +33,15 @@ async function request(endpoint, { method = 'GET', body } = {}) {
   return data;
 }
 
-export async function scanPublicDomain(domain) {
+export async function scanPublicDomain(domain, recaptchaToken) {
   if (!isValidDomain(domain)) {
     throw new Error('Invalid domain provided for scan.');
   }
+  const body = { domain: domain.trim().toLowerCase() };
+  if (recaptchaToken) body.recaptcha_token = recaptchaToken;
   return request('/public/scan', {
     method: 'POST',
-    body: { domain: domain.trim().toLowerCase() },
+    body,
   });
 }
 
@@ -63,12 +65,14 @@ export async function getPublicDomainOverview(domain) {
   return request(`/public/domain-overview?domain=${encodeURIComponent(normalizedDomain)}`);
 }
 
-export async function sendPublicScanReport(domain, firstName, lastName, email) {
+export async function sendPublicScanReport(domain, firstName, lastName, email, recaptchaToken) {
   if (!isValidDomain(domain)) {
     throw new Error('Invalid domain provided for report request.');
   }
+  const body = { domain, first_name: firstName, last_name: lastName, email };
+  if (recaptchaToken) body.recaptcha_token = recaptchaToken;
   return request('/public/send-report', {
     method: 'POST',
-    body: { domain, first_name: firstName, last_name: lastName, email },
+    body,
   });
 }
