@@ -7,7 +7,7 @@
         <!-- Keep the sha256 hash in script-src in sync with the Content-Security-Policy header in vite.config.js -->
         <!-- Use a permissive connect-src here (http: https:) so the static HTML doesn't hardcode a single backend origin.
           The dev server and production edge should set stricter headers as needed. -->
-        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http: https: data:; base-uri 'self';">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk=' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: https://www.google.com https://www.gstatic.com; connect-src 'self' http: https: data:; frame-src https://www.google.com; base-uri 'self';">
     <link rel="icon" href="/src/assets/brand-logo.svg" type="image/svg+xml">
     <title>Public Domain Scan</title>
   </head>

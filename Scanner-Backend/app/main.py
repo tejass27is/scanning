@@ -93,8 +93,9 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers.setdefault(
         "Content-Security-Policy",
         # Allow production configuration via BACKEND_URL or VITE_BACKEND_URL; fall back to development localhost origin.
+        # www.google.com / www.gstatic.com are required for reCAPTCHA v3.
         (lambda: (
-            (lambda origin: f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' {origin}; frame-ancestors 'none'; base-uri 'self';")(
+            (lambda origin: f"default-src 'self'; script-src 'self' https://www.google.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com; img-src 'self' data: https://www.google.com https://www.gstatic.com; connect-src 'self' {origin} https://www.google.com; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self';")(
                 os.getenv('BACKEND_URL') or os.getenv('VITE_BACKEND_URL') or 'http://127.0.0.1:8000'
             )
         ))(),
