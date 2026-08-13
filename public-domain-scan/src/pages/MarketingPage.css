@@ -1,0 +1,193 @@
+.marketing-page {
+  min-height: 100vh;
+  padding: 2rem;
+  background: #f8f7ff;
+  color: #0f172a;
+}
+
+.marketing-shell {
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+.marketing-nav {
+  margin-bottom: 2rem;
+}
+
+.marketing-heading {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.marketing-heading h1 {
+  margin: 0;
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.marketing-heading p {
+  margin: 0;
+  color: #475569;
+  font-size: 0.95rem;
+}
+
+.marketing-logo {
+  width: 52px;
+  height: 52px;
+  object-fit: contain;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f5f3ff, #fdf2f8);
+  padding: 0.35rem;
+  box-shadow: 0 8px 18px rgba(128, 0, 128, 0.12);
+}
+
+.marketing-logout {
+  background: #800080;
+  color: #ffffff;
+  border: none;
+}
+
+.marketing-logout:hover {
+  background: #660066;
+}
+
+.marketing-panel {
+  padding: 1.5rem;
+  border-radius: 1rem;
+  background: #ffffff;
+  box-shadow: 0 8px 32px rgba(15, 23, 42, 0.06);
+}
+
+.marketing-panel h2 {
+  margin: 0;
+}
+
+.marketing-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.marketing-export-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.marketing-export-menu {
+  position: relative;
+}
+
+.marketing-action-button {
+  padding: 0.7rem 1rem;
+  border: none;
+  border-radius: 0.75rem;
+  background: #800080;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.marketing-export-dropdown {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.5rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 260px;
+  padding: 0.8rem;
+  border-radius: 0.9rem;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
+  z-index: 10;
+}
+
+.marketing-dropdown-item {
+  padding: 0.7rem 0.8rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.7rem;
+  background: #f8f7ff;
+  color: #0f172a;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.marketing-range-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.marketing-date-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+  color: #475569;
+}
+
+.marketing-date-field input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.6rem;
+  background: #fff;
+}
+
+.marketing-error {
+  color: #b91c1c;
+}
+
+.marketing-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 0.9rem;
+  background: #f8f7ff;
+}
+
+.marketing-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+.marketing-table th,
+.marketing-table td {
+  padding: 0.9rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+  vertical-align: top;
+}
+
+.marketing-table thead th {
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.marketing-table tbody tr:hover {
+  background: #f5f3ff;
+}
+
+.report-link {
+  color: #800080;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.report-link:hover {
+  text-decoration: underline;
+}

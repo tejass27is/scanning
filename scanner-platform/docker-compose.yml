@@ -1,0 +1,30 @@
+services:
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: scanner-platform-orchestrator
+    container_name: scanner-orchestrator
+    networks:
+      - scanner-network
+    environment:
+      - REDIS_ADDR=redis:6379
+      - MAX_CONCURRENT=${MAX_CONCURRENT:-10}
+      - SCAN_IMAGE=${SCAN_IMAGE:-scanner-platform-orchestrator}
+      - SCAN_NETWORK=scanner-network
+      - SCAN_TIMEOUT_SECONDS=${SCAN_TIMEOUT_SECONDS:-600}
+      - SCAN_CPUS=${SCAN_CPUS:-1}
+      - SCAN_MEMORY=${SCAN_MEMORY:-1024m}
+      - BACKEND_URL=${BACKEND_URL}
+      - CRT_SH_URL=${CRT_SH_URL}
+      - CERTSPOTTER_URL=${CERTSPOTTER_URL}
+    volumes:
+      # Grants the orchestrator the ability to create/destroy scan containers.
+      - /var/run/docker.sock:/var/run/docker.sock
+      - .:/app
+    command: ["go", "run", "cmd/orchestrator/main.go"]
+    restart: unless-stopped
+
+networks:
+  scanner-network:
+    external: true
