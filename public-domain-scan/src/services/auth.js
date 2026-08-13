@@ -1,4 +1,21 @@
-export const API_BASE = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8000';
+const envBackendRaw = import.meta.env.VITE_BACKEND_URL;
+
+function resolveBackend(raw) {
+  if (!raw) return `${window.location.protocol}//${window.location.hostname}:8000`;
+  try {
+    const url = new URL(raw);
+    if (['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
+      url.hostname = window.location.hostname;
+      // remove trailing slash
+      return url.toString().replace(/\/$/, '');
+    }
+    return raw.replace(/\/$/, '');
+  } catch (e) {
+    return `${window.location.protocol}//${window.location.hostname}:8000`;
+  }
+}
+
+export const API_BASE = resolveBackend(envBackendRaw);
 
 function getCookie(name) {
   const cookieString = document.cookie || '';

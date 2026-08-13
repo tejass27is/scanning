@@ -4,7 +4,8 @@ import redis
 
 
 def _get_redis():
-    host = os.getenv("REDIS_HOST", "localhost")
+    # Prefer explicit environment variables; allow REDIS_ADDR as legacy alias.
+    host = os.getenv("REDIS_HOST") or os.getenv("REDIS_ADDR") or "localhost"
     port = int(os.getenv("REDIS_PORT", "6379"))
     password = os.getenv("REDIS_PASSWORD") or None
     return redis.Redis(host=host, port=port, password=password, decode_responses=True)

@@ -92,7 +92,12 @@ async def security_headers_middleware(request: Request, call_next):
     )
     response.headers.setdefault(
         "Content-Security-Policy",
-        "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://localhost:8000; frame-ancestors 'none'; base-uri 'self';",
+        # Allow production configuration via BACKEND_URL or VITE_BACKEND_URL; fall back to development localhost origin.
+        (lambda: (
+            (lambda origin: f"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' {origin}; frame-ancestors 'none'; base-uri 'self';")(
+                os.getenv('BACKEND_URL') or os.getenv('VITE_BACKEND_URL') or 'http://127.0.0.1:8000'
+            )
+        ))(),
     )
     return response
 

@@ -11,7 +11,8 @@ class RedisClient:
         db: int = 0,
         decode_responses: bool = True,
     ):
-        configured_host = host or os.getenv("REDIS_HOST")
+        # Prefer explicit host arg, then REDIS_HOST, then REDIS_ADDR, then fall back to localhost
+        configured_host = host or os.getenv("REDIS_HOST") or os.getenv("REDIS_ADDR")
         self.host = configured_host or "localhost"
         port = port if port is not None else int(os.getenv("REDIS_PORT", "6379"))
         password = os.getenv("REDIS_PASSWORD") or None
@@ -43,6 +44,7 @@ class RedisClient:
         try:
             return await operation(self.redis, *args, **kwargs)
         except Exception:
+            # If the configured host fails, attempt a local fallback only when appropriate.
             if self.host not in {"localhost", "127.0.0.1"}:
                 fallback_client = self._build_client("localhost")
                 self.redis = fallback_client

@@ -25,7 +25,7 @@ def main():
     expires_seconds = int(os.getenv("MARKETING_OTP_EXPIRES_SECONDS") or 600)
 
     # Store in Redis
-    redis_host = os.getenv("REDIS_HOST", "localhost")
+    redis_host = os.getenv("REDIS_HOST") or os.getenv("REDIS_ADDR") or "localhost"
     redis_port = int(os.getenv("REDIS_PORT", "6379"))
     redis_password = os.getenv("REDIS_PASSWORD") or None
 

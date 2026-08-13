@@ -180,7 +180,7 @@ def send_marketing_otp(body: dict = Body(...)):
         import random
         otp = ''.join(str(random.randint(0, 9)) for _ in range(6))
 
-        redis_host = os.getenv('REDIS_HOST', 'localhost')
+        redis_host = os.getenv('REDIS_HOST') or os.getenv('REDIS_ADDR') or 'localhost'
         redis_port = int(os.getenv('REDIS_PORT', '6379'))
         redis_password = os.getenv('REDIS_PASSWORD') or None
         r = redis.Redis(host=redis_host, port=redis_port, password=redis_password, decode_responses=True)
@@ -208,7 +208,7 @@ def verify_marketing_otp(payload: dict = Body(...)):
 
     email = email.lower().strip()
 
-    redis_host = os.getenv('REDIS_HOST', 'localhost')
+    redis_host = os.getenv('REDIS_HOST') or os.getenv('REDIS_ADDR') or 'localhost'
     redis_port = int(os.getenv('REDIS_PORT', '6379'))
     redis_password = os.getenv('REDIS_PASSWORD') or None
     # Block verification if this email was recently locked due to many failures

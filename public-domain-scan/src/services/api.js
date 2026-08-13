@@ -1,8 +1,23 @@
-// The backend URL must come from the environment — never hardcoded.
-const API_BASE = import.meta.env.VITE_BACKEND_URL;
-if (!API_BASE) {
-  throw new Error('VITE_BACKEND_URL is not set. Create public-domain-scan/.env with VITE_BACKEND_URL=http://localhost:8000');
+// Backend URL: prefer environment override, otherwise construct one that
+// matches the current page hostname so requests remain host-consistent
+// (avoids issues when using 127.0.0.1 vs localhost during development).
+const envBackendRaw = import.meta.env.VITE_BACKEND_URL;
+
+function resolveBackend(raw) {
+  if (!raw) return `${window.location.protocol}//${window.location.hostname}:8000`;
+  try {
+    const url = new URL(raw);
+    if (['localhost', '127.0.0.1', '::1'].includes(url.hostname)) {
+      url.hostname = window.location.hostname;
+      return url.toString().replace(/\/$/, '');
+    }
+    return raw.replace(/\/$/, '');
+  } catch (e) {
+    return `${window.location.protocol}//${window.location.hostname}:8000`;
+  }
 }
+
+const API_BASE = resolveBackend(envBackendRaw);
 
 const isValidDomain = (value) => {
   if (!value || typeof value !== 'string') return false;
