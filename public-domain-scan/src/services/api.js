@@ -39,9 +39,15 @@ async function request(endpoint, { method = 'GET', body } = {}) {
     : await res.text().catch(() => null);
 
   if (!res.ok) {
-    const message = typeof data === 'object' && data?.detail
-      ? data.detail
-      : `Request failed (${res.status})`;
+    let message = `Request failed (${res.status})`;
+    const detail = typeof data === 'object' && data ? data.detail : null;
+    if (typeof detail === 'string' && detail) {
+      message = detail;
+    } else if (detail && typeof detail === 'object') {
+      // Never surface an object as a message (e.g. "[object Object]");
+      // prefer readable fields, fall back to a generic message.
+      message = detail.message || detail.error || `Request failed (${res.status})`;
+    }
     throw new Error(message);
   }
 

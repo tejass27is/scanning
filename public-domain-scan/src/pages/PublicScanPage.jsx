@@ -12,6 +12,21 @@ if (!HOMEPAGE_URL) {
   throw new Error('VITE_HOMEPAGE_URL is not set. Add it to public-domain-scan/.env');
 }
 
+// reCAPTCHA v3 config. When enabled, token failures surface to the user instead
+// of silently sending a request the backend is guaranteed to reject (400).
+const getRecaptchaConfig = () => {
+  const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || import.meta.env.RECAPTCHA_SITE_KEY;
+  const enabled = (import.meta.env.VITE_RECAPTCHA_ENABLED || import.meta.env.RECAPTCHA_ENABLED || 'false').toString().toLowerCase() === 'true';
+  return { enabled, siteKey };
+};
+
+const getRecaptchaToken = async (action) => {
+  const { enabled, siteKey } = getRecaptchaConfig();
+  if (!enabled) return null;
+  if (!siteKey) throw new Error('reCAPTCHA is enabled but VITE_RECAPTCHA_SITE_KEY is not set.');
+  return getReCaptchaToken(siteKey, action);
+};
+
 function getScoreGrade(score) {
   if (score >= 80) return { label: 'Optimal', color: 'text-emerald-600' };
   if (score >= 60) return { label: 'Fair', color: 'text-amber-600' };
@@ -109,13 +124,7 @@ export default function PublicScanPage() {
     setReportMessage('');
 
     try {
-      let token = null;
-      const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || import.meta.env.RECAPTCHA_SITE_KEY;
-      const enabled = (import.meta.env.VITE_RECAPTCHA_ENABLED || import.meta.env.RECAPTCHA_ENABLED || 'false').toString().toLowerCase() === 'true';
-      if (enabled && siteKey) {
-        try { token = await getReCaptchaToken(siteKey, 'send_report'); } catch (e) { console.warn('reCAPTCHA token failed', e); }
-      }
-
+      const token = await getRecaptchaToken('send_report');
       const result = await sendPublicScanReport(domain, firstName.trim(), lastName.trim(), email.trim(), token);
       const msg = result?.message || 'Report sent successfully.';
       setReportMessage(msg);
@@ -226,13 +235,7 @@ export default function PublicScanPage() {
 
     try {
       const normalizedDomain = trimmedDomain.toLowerCase();
-      let token = null;
-      const siteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY || import.meta.env.RECAPTCHA_SITE_KEY;
-      const enabled = (import.meta.env.VITE_RECAPTCHA_ENABLED || import.meta.env.RECAPTCHA_ENABLED || 'false').toString().toLowerCase() === 'true';
-      if (enabled && siteKey) {
-        try { token = await getReCaptchaToken(siteKey, 'public_scan'); } catch (e) { console.warn('reCAPTCHA token failed', e); }
-      }
-
+      const token = await getRecaptchaToken('public_scan');
       await scanPublicDomain(normalizedDomain, token);
       navigate(`/?domain=${encodeURIComponent(normalizedDomain)}`, { replace: true, state: { queued: true } });
     } catch (err) {

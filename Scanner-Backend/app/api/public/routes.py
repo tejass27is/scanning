@@ -21,6 +21,26 @@ router = APIRouter(prefix="/public", tags=["public"])
 redis_client = RedisClient()
 
 
+def _recaptcha_failure(details: dict) -> HTTPException:
+    """Turn a failed reCAPTCHA check into a user-friendly 400 response.
+
+    Keeps the raw verification details for logging while giving the frontend
+    a readable ``detail`` string instead of an opaque object.
+    """
+    reason = details.get("error") if isinstance(details, dict) else None
+    messages = {
+        "missing_token": "reCAPTCHA verification is required. Please refresh the page and try again.",
+        "low_score": "We could not verify you are human. Please try again.",
+        "action_mismatch": "reCAPTCHA verification failed. Please refresh the page and try again.",
+        "server_misconfigured": "reCAPTCHA is not configured on the server. Please contact support.",
+        "request_failed": "reCAPTCHA verification could not be completed. Please try again.",
+    }
+    return HTTPException(
+        status_code=400,
+        detail=messages.get(reason, "reCAPTCHA verification failed. Please try again."),
+    )
+
+
 def _score_grade(score: int) -> str:
     """Grade label matching the public frontend overview thresholds."""
     if score >= 80:
@@ -338,7 +358,7 @@ async def public_scan(
     if enabled:
         ok, details = verify_recaptcha(request.recaptcha_token, expected_action="public_scan", min_score=0.5)
         if not ok:
-            raise HTTPException(status_code=400, detail={"error": "recaptcha_failed", "details": details})
+            raise _recaptcha_failure(details)
     domain = request.domain.strip().lower()
     if not domain:
         raise HTTPException(status_code=400, detail="Domain is required")
@@ -498,7 +518,7 @@ def send_report_email(
     if enabled:
         ok, details = verify_recaptcha(request.recaptcha_token, expected_action="send_report", min_score=0.5)
         if not ok:
-            raise HTTPException(status_code=400, detail={"error": "recaptcha_failed", "details": details})
+            raise _recaptcha_failure(details)
     domain = request.domain.strip().lower()
     email = request.email.strip().lower()
     first_name = request.first_name.strip()
